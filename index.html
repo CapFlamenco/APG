@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2a49">
+<meta name="description" content="Simulateur pédagogique d'accueil en brigade — données fictives uniquement.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Simulateur d'accueil – Brigade</title>
+<style>
+:root{--navy:#1b2a49;--blue:#31558b;--bg:#f3f5f9;--line:#dce2ec;--ink:#172033}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:white;padding:16px max(16px,env(safe-area-inset-left));position:sticky;top:0;z-index:5}
+header h1{font-size:19px;margin:0 0 5px}header small{opacity:.9}
+.warning{background:#fff2d6;color:#624400;padding:10px 14px;font-size:13px;border-bottom:1px solid #ead8aa}
+nav{display:flex;gap:7px;overflow-x:auto;padding:10px;background:white;position:sticky;top:74px;z-index:4;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:9px 13px;font-weight:650}
+nav button.active{background:var(--navy);color:white}
+main{max-width:900px;margin:auto;padding:14px 12px 110px}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:13px;box-shadow:0 2px 8px #1b2a4908}
+h2{font-size:20px;margin:0 0 14px}h3{font-size:16px;margin:16px 0 8px}
+label{display:block;font-weight:650;font-size:14px;margin:12px 0 5px}
+input,select,textarea{width:100%;font:inherit;border:1px solid #cbd3df;border-radius:9px;padding:11px;background:white;color:var(--ink);min-height:44px}
+textarea{min-height:130px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+button,.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--blue);color:white;font:650 15px system-ui;cursor:pointer}
+button.secondary{background:#e8edf5;color:var(--navy)}button.danger{background:#a83232}button:disabled{opacity:.5}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.info{background:#eef3fb;border-left:4px solid var(--blue);padding:12px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+.muted{color:#5d687b;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);vertical-align:top}
+.tablewrap{overflow-x:auto}
+.record{border:1px solid var(--line);border-radius:10px;padding:11px;margin:8px 0}
+.record strong{display:block}.record small{color:#657084}
+#pv{white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;background:#fbfcfe;border:1px solid var(--line);border-radius:10px;padding:12px;min-height:220px;overflow-wrap:anywhere}
+footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:8px;z-index:6}
+footer button{flex:1}
+@media(max-width:600px){.grid{grid-template-columns:1fr}nav{top:77px}header h1{font-size:17px}main{padding:10px 9px 105px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<header><h1>Simulateur d'accueil – Brigade</h1><small>Application pédagogique • Fonctionnement local</small></header>
+<div class="warning">⚠ SIMULATION PÉDAGOGIQUE UNIQUEMENT — Utiliser exclusivement des données fictives. Cette application n'est pas un outil officiel.</div>
+<nav id="tabs">
+<button class="active" data-tab="accueil">1. Accueil</button><button data-tab="identite">2. Identité</button><button data-tab="faits">3. Faits</button><button data-tab="suivi">4. Suivi</button><button data-tab="pv">5. Procès-verbal</button><button data-tab="recherche">6. Recherche</button>
+</nav>
+<main>
+<section class="panel active" id="accueil"><div class="card">
+<h2>Accueil de la personne</h2>
+<label>Motif de la venue *</label><select id="motif"></select>
+<div id="motifInfo" class="info" style="margin-top:12px">Choisis un motif pour afficher le rappel pédagogique.</div>
+<label>Qualité de la personne *</label><select id="qualite"></select>
+<h3>Points d'attention à l'accueil</h3><div class="info">• Accueillir avec courtoisie, si possible dans un lieu confidentiel<br>• Évaluer l'urgence (danger immédiat, blessures, mineur...)<br>• Informer la personne de ses droits<br>• Ne jamais refuser une plainte : orienter n'est pas refuser</div>
+</div></section>
+<section class="panel" id="identite"><div class="card"><h2>Identité</h2><div class="grid" id="identityFields"></div></div></section>
+<section class="panel" id="faits"><div class="card"><h2>Déclaration des faits</h2><div class="grid" id="factFields"></div>
+<label>Récit des faits (propos du déclarant) *</label><textarea id="recit" placeholder="Saisir le récit fictif…"></textarea></div></section>
+<section class="panel" id="suivi"><div class="card"><h2>Suivi du dossier</h2>
+<label>Statut du dossier</label><select id="statut"></select>
+<label>Service / unité en charge</label><input id="service">
+<h3>Journal de suivi</h3><div id="events"></div>
+<h3>Ajouter / modifier une action</h3>
+<div class="grid"><div><label>Date / heure</label><input id="evDate"></div><div><label>Agent</label><input id="evAuteur"></div><div><label>Action</label><select id="evAction"></select></div><div><label>Note</label><input id="evNote"></div></div>
+<div class="actions"><button id="addEvent">＋ Ajouter</button><button class="secondary" id="updateEvent">Modifier sélection</button><button class="danger" id="deleteEvent">Supprimer sélection</button></div>
+<p class="muted">Les actions sont intégrées au procès-verbal fictif.</p>
+</div></section>
+<section class="panel" id="pv"><div class="card"><h2>Procès-verbal fictif</h2><div id="pvText"></div><div class="actions"><button id="refreshPv">Actualiser</button><button id="copyPv" class="secondary">Copier</button><button id="exportPv" class="secondary">Exporter .txt</button><button id="save" >💾 Enregistrer le dossier</button></div></div></section>
+<section class="panel" id="recherche"><div class="card"><h2>Recherche des dossiers</h2>
+<label>Rechercher par nom, prénom, numéro, motif, ville…</label><input id="query" placeholder="Saisir un terme…">
+<div class="actions"><button class="secondary" id="showAll">Tout afficher</button></div><p class="muted" id="count"></p><div id="records"></div>
+<div class="actions"><button id="reopen">Rouvrir / modifier</button><button class="danger" id="remove">Supprimer</button></div><div id="recordDetail" class="info" style="margin-top:12px;display:none"></div>
+</div></section>
+</main>
+<footer><button class="secondary" id="prev">◀ Précédent</button><button class="secondary" id="new">Nouvelle personne</button><button id="next">Suivant ▶</button></footer>
+<script>
+const MOTIFS={
+"Dépôt de plainte":"Rappel pédagogique : un OPJ/APJ est tenu de recevoir la plainte d'une victime, même si les faits ne relèvent pas de sa circonscription (art. 15-3 CPP). Un récépissé est remis au plaignant.",
+"Main courante":"Simple déclaration consignée : aucune enquête n'est ouverte et le procureur n'est pas saisi automatiquement.",
+"Déclaration de perte / vol de document":"Vérifier si perte ou vol : le vol relève d'une plainte, la perte d'une déclaration.",
+"Renseignement / orientation":"Écouter, renseigner, orienter vers le bon service (mairie, préfecture, avocat, association d'aide aux victimes...).",
+"Signalement / information":"Recueillir l'information et déterminer si elle doit être transmise (parquet, autre service)."
+};
+const choices={
+qualite:["Victime","Témoin","Mis en cause","Simple demandeur de renseignement"],
+civilite:["Madame","Monsieur"],piece:["Carte nationale d'identité","Passeport","Titre de séjour","Permis de conduire","Aucune présentée"],
+infraction:["Vol simple","Cambriolage","Violences","Escroquerie / arnaque en ligne","Dégradations","Menaces","Accident de la route","Autre"],
+auteur:["Non","Oui","Suspect identifié"],
+statut:["Reçu / enregistré","En cours de traitement","Enquête en cours","Transmis au parquet","En attente d'éléments (plaignant)","Classé sans suite","Clôturé"],
+evAction:["Contact avec le plaignant","Audition","Constatations / relevés","Réquisition","Transmission au parquet","Orientation vers un partenaire","Décision du parquet","Classement","Autre"]
+};
+const fieldsIdentity=[["civilite","Civilité","select"],["nom","Nom"],["prenom","Prénom(s)"],["naissance","Date de naissance (JJ/MM/AAAA)"],["lieu_naissance","Lieu de naissance"],["nationalite","Nationalité"],["adresse","Adresse"],["tel","Téléphone"],["profession","Profession"],["piece","Pièce d'identité présentée","select"]];
+const fieldsFacts=[["infraction","Nature des faits","select"],["date_faits","Date des faits (JJ/MM/AAAA)"],["lieu_faits","Lieu des faits"],["auteur","Auteur connu ?","select"],["prejudice","Préjudice (objets, montant…)"]];
+const $=id=>document.getElementById(id);
+function fillSelect(id,arr){$(id).innerHTML=arr.map(x=>`<option>${esc(x)}</option>`).join('')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+fillSelect('motif',Object.keys(MOTIFS));fillSelect('qualite',choices.qualite);fillSelect('statut',choices.statut);fillSelect('evAction',choices.evAction);
+function makeFields(container,fields){$(container).innerHTML=fields.map(([id,label,type])=>`<div><label>${label}${['nom','prenom','naissance','lieu_naissance','adresse','tel'].includes(id)?' *':''}</label>${type==='select'?`<select id="${id}">${choices[id].map(v=>`<option>${esc(v)}</option>`).join('')}</select>`:`<input id="${id}" ${id==='naissance'?'placeholder="JJ/MM/AAAA"':''}>`}</div>`).join('')}
+makeFields('identityFields',fieldsIdentity);makeFields('factFields',fieldsFacts);
+$('nationalite').value='Française';$('statut').value=choices.statut[0];
+let currentNum='',opened='',events=[],selectedEvent=-1,selectedRecord='';
+let records=JSON.parse(localStorage.getItem('brigade_sim_records')||'[]');
+const now=()=>new Date().toLocaleString('fr-FR',{hour12:false});
+$('evDate').value=now();
+$('motif').addEventListener('change',()=>$('motifInfo').textContent=MOTIFS[$('motif').value]);
+$('motifInfo').textContent=MOTIFS[$('motif').value];
+const tabs=[...document.querySelectorAll('nav button')];let tabIndex=0;
+function showTab(i){tabIndex=Math.max(0,Math.min(5,i));tabs.forEach((b,j)=>b.classList.toggle('active',j===tabIndex));document.querySelectorAll('.panel').forEach((p,j)=>p.classList.toggle('active',j===tabIndex));if(tabIndex===4)generatePv();if(tabIndex===5)searchRecords();window.scrollTo(0,0)}
+tabs.forEach((b,i)=>b.onclick=()=>showTab(i));$('prev').onclick=()=>showTab(tabIndex-1);$('next').onclick=()=>{if(validate(tabIndex))showTab(tabIndex+1)};
+function val(id){return $(id).value.trim()}
+function validate(i){let required=[];if(i===0)required=['motif','qualite'];if(i===1)required=['civilite','nom','prenom','naissance','lieu_naissance','adresse','tel'];if(i===2)required=['date_faits','lieu_faits','recit'];for(const id of required){if(!val(id)){alert('Merci de renseigner : '+id.replaceAll('_',' '));return false}}
+if(i===1&&!/^\d{2}\/\d{2}\/\d{4}$/.test(val('naissance'))){alert('Date de naissance au format JJ/MM/AAAA');return false}return true}
+function getFields(){let o={};[...fieldsIdentity,...fieldsFacts].forEach(([id])=>o[id]=val(id));['motif','qualite','statut','service'].forEach(id=>o[id]=val(id));return o}
+function setFields(o){Object.entries(o||{}).forEach(([k,v])=>{if($(k))$(k).value=v})}
+function makeNum(){return 'SIM-'+new Date().getFullYear()+'-'+Math.floor(10000+Math.random()*90000)}
+function generatePv(){if(!currentNum)currentNum=makeNum();if(!opened)opened=now();const g=k=>val(k)||'non renseigné';let pv=`PROCÈS-VERBAL FICTIF - SIMULATION PÉDAGOGIQUE
+N° de procédure : ${currentNum}
+Établi le ${opened} - Dernière mise à jour : ${now()}
+Statut : ${g('statut').toUpperCase()}
+Nature : ${g('motif').toUpperCase()}
+
+IDENTITÉ DU DÉCLARANT (${g('qualite').toLowerCase()})
+${g('civilite')} ${g('nom').toUpperCase()} ${g('prenom')}
+Né(e) le ${g('naissance')} à ${g('lieu_naissance')} - Nationalité : ${g('nationalite')}
+Demeurant : ${g('adresse')}
+Téléphone : ${g('tel')} - Profession : ${g('profession')}
+Pièce présentée : ${g('piece')}
+
+FAITS
+Nature : ${g('infraction')}
+Date : ${g('date_faits')} - Lieu : ${g('lieu_faits')}
+Auteur : ${g('auteur')} - Préjudice : ${g('prejudice')}
+
+DÉCLARATION
+${val('recit')||'non renseigné'}
+
+DROITS ET SUITES
+`;
+if(g('motif')==='Dépôt de plainte')pv+='[x] Droits de la victime rappelés (art. 10-2 CPP)\n[x] Récépissé de dépôt de plainte remis\n'+(['Transmis au parquet','Classé sans suite','Clôturé'].includes(g('statut'))?'[x] Transmission au parquet effectuée\n':'[ ] Transmission au parquet à effectuer\n');
+else if(g('motif')==='Main courante')pv+='[x] Déclaration consignée - aucune suite judiciaire automatique\n';else pv+='[x] Personne renseignée / orientée\n';
+pv+=`\nSUIVI DU DOSSIER\nStatut actuel : ${g('statut').toUpperCase()}\nService en charge : ${g('service')}\nJournal :\n`;
+events.forEach(e=>pv+=`  - ${e.date} | ${e.auteur} | ${e.action}${e.note?' : '+e.note:''}\n`);
+if(!events.length)pv+='  (aucune action enregistrée)\n';pv+='\nDocument fictif : ne constitue pas un acte officiel.\nLe déclarant : ________   L’agent : ________\n';$('pvText').textContent=pv;return pv}
+function refreshEvents(){ $('events').innerHTML=events.length?events.map((e,i)=>`<div class="record" data-i="${i}"><strong>${esc(e.action)}</strong><small>${esc(e.date)} • ${esc(e.auteur)}</small><div>${esc(e.note)}</div><button class="secondary" style="margin-top:8px" onclick="selectEvent(${i})">Sélectionner</button></div>`).join(''):'<p class="muted">Aucune action enregistrée.</p>'}
+window.selectEvent=i=>{selectedEvent=i;let e=events[i];$('evDate').value=e.date;$('evAuteur').value=e.auteur;$('evAction').value=e.action;$('evNote').value=e.note};
+function eventForm(){if(!val('evAction')){alert('Choisissez une action.');return null}return {date:val('evDate')||now(),auteur:val('evAuteur')||'non renseigné',action:val('evAction'),note:val('evNote')}}
+$('addEvent').onclick=()=>{let e=eventForm();if(e){events.push(e);selectedEvent=-1;$('evNote').value='';$('evDate').value=now();refreshEvents()}};
+$('updateEvent').onclick=()=>{let e=eventForm();if(e&&selectedEvent>=0){events[selectedEvent]=e;refreshEvents()}else if(selectedEvent<0)alert('Sélectionnez une action dans le journal.')};
+$('deleteEvent').onclick=()=>{if(selectedEvent>=0&&confirm('Supprimer cette action ?')){events.splice(selectedEvent,1);selectedEvent=-1;refreshEvents()}};
+function saveRecord(){for(let i=0;i<3;i++)if(!validate(i)){showTab(i);return}let d={num:currentNum||makeNum(),date:opened||now(),fields:getFields(),recit:val('recit'),events:events.map(e=>({...e})),pv:generatePv()};currentNum=d.num;opened=d.date;let idx=records.findIndex(x=>x.num===d.num);if(idx>=0)records[idx]=d;else records.push(d);localStorage.setItem('brigade_sim_records',JSON.stringify(records));alert('Dossier fictif '+d.num+' enregistré sur cet appareil.');}
+$('save').onclick=saveRecord;
+function searchRecords(){let q=val('query').toLowerCase();let list=[...records].reverse().filter(d=>(d.num+' '+d.date+' '+Object.values(d.fields).join(' ')+' '+d.recit).toLowerCase().includes(q));$('count').textContent=`${list.length} dossier(s) sur ${records.length}`;$('records').innerHTML=list.map(d=>`<div class="record"><strong>${esc(d.num)} — ${esc(d.fields.nom||'')} ${esc(d.fields.prenom||'')}</strong><small>${esc(d.date)} • ${esc(d.fields.motif||'')} • ${esc(d.fields.statut||'')}</small><div class="actions"><button class="secondary" onclick="chooseRecord('${d.num}')">Afficher</button></div></div>`).join('')||'<p class="muted">Aucun dossier trouvé.</p>'}
+window.chooseRecord=num=>{selectedRecord=num;let d=records.find(x=>x.num===num);$('recordDetail').style.display='block';$('recordDetail').textContent=d?d.pv:''};
+$('query').oninput=searchRecords;$('showAll').onclick=()=>{$('query').value='';searchRecords()};
+$('reopen').onclick=()=>{let d=records.find(x=>x.num===selectedRecord);if(!d){alert('Sélectionnez un dossier.');return}setFields(d.fields);$('recit').value=d.recit;events=(d.events||[]).map(e=>({...e}));currentNum=d.num;opened=d.date;refreshEvents();showTab(0)};
+$('remove').onclick=()=>{if(!selectedRecord){alert('Sélectionnez un dossier.');return}if(confirm('Supprimer le dossier '+selectedRecord+' de cet appareil ?')){records=records.filter(d=>d.num!==selectedRecord);localStorage.setItem('brigade_sim_records',JSON.stringify(records));selectedRecord='';$('recordDetail').style.display='none';searchRecords()}};
+$('refreshPv').onclick=generatePv;$('copyPv').onclick=()=>navigator.clipboard?.writeText(generatePv()).then(()=>alert('Procès-verbal copié.')).catch(()=>alert('Copie indisponible sur ce navigateur.'));
+$('exportPv').onclick=()=>{let blob=new Blob([generatePv()],{type:'text/plain;charset=utf-8'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(currentNum||'simulation')+'.txt';a.click();URL.revokeObjectURL(a.href)};
+$('new').onclick=()=>{if(!confirm('Commencer une nouvelle fiche ? Les dossiers déjà enregistrés seront conservés.'))return;document.querySelectorAll('main input,main textarea').forEach(e=>e.value='');$('motif').selectedIndex=0;$('qualite').selectedIndex=0;fieldsIdentity.forEach(([id])=>{if($(id))$(id).value=''});fieldsFacts.forEach(([id])=>{if($(id))$(id).value=''});$('nationalite').value='Française';$('statut').value=choices.statut[0];$('recit').value='';$('service').value='';events=[];currentNum='';opened='';selectedEvent=-1;refreshEvents();$('evDate').value=now();showTab(0)};
+refreshEvents();searchRecords();
+if('serviceWorker' in navigator && location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
